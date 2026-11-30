@@ -104,7 +104,7 @@ public final class WarpUi {
             String name = warp.getName();
             double distance = warp.pos().distanceTo(origin);
             boolean safe = Tokens.safe(name);
-            String command = safe ? "/essentialcommands warp tp " + name : null;
+            String command = safe ? "/ecui tpwarp " + name : null;
             items.add(new WarpItem(name, warp, distance, command, safe));
         }
 
@@ -152,7 +152,7 @@ public final class WarpUi {
             Items.RECOVERY_COMPASS,
             Texts.switchToHomes(),
             List.of(Texts.switchTooltip()),
-            () -> UiSupport.runCommand(player, "/home")
+            () -> UiSupport.runCommand(player, "/ecui home")
         ));
 
         InventoryUi.open(player, Texts.warpTitle(total), entries);

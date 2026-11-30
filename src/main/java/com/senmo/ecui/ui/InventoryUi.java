@@ -65,13 +65,23 @@ public final class InventoryUi {
         }
     }
 
+    /** 固定显示在最底行某一列的按钮（0/1/2 是分页，8 是关闭，只能用 3~7）。 */
+    public record Nav(int column, Entry entry) {}
+
     public static void open(ServerPlayer player, Component title, List<Entry> entries) {
-        open(player, title, entries, 0);
+        open(player, title, entries, 0, List.of());
     }
 
     public static void open(ServerPlayer player, Component title, List<Entry> entries, int page) {
+        open(player, title, entries, page, List.of());
+    }
+
+    public static void open(ServerPlayer player, Component title, List<Entry> entries, int page,
+                            List<Nav> nav) {
         try (Lang.Scope ignored = Lang.open(player)) {
-            if (entries == null || entries.isEmpty()) {
+            final List<Entry> list = entries == null ? List.of() : entries;
+            boolean hasNav = nav != null && !nav.isEmpty();
+            if (list.isEmpty() && !hasNav) {
                 player.sendSystemMessage(Texts.inventoryEmpty());
                 return;
             }
@@ -80,10 +90,10 @@ public final class InventoryUi {
             int rows = config.inventoryRows == 3 ? 3 : 6;
             int contentRows = rows - 1;
             int pageSize = contentRows * 9;
-            int pages = Math.max(1, (entries.size() + pageSize - 1) / pageSize);
+            int pages = Math.max(1, (list.size() + pageSize - 1) / pageSize);
             int current = Math.max(0, Math.min(page, pages - 1));
             int start = current * pageSize;
-            int end = Math.min(entries.size(), start + pageSize);
+            int end = Math.min(list.size(), start + pageSize);
 
             UUID session = UUID.randomUUID();
             int size = rows * 9;
@@ -92,7 +102,7 @@ public final class InventoryUi {
 
             for (int i = start; i < end; i++) {
                 int slot = i - start;
-                Entry entry = entries.get(i);
+                Entry entry = list.get(i);
                 items.set(slot, marked(entry.item(), entry.name(), entry.lore(), session, slot, "entry"));
                 actions.set(slot, entry.action());
             }
@@ -100,7 +110,7 @@ public final class InventoryUi {
             int navRow = (rows - 1) * 9;
             if (current > 0) {
                 Entry prev = new Entry(Items.ARROW, Texts.inventoryPrev(), List.of(),
-                    () -> open(player, title, entries, current - 1));
+                    () -> open(player, title, list, current - 1, nav));
                 items.set(navRow, marked(prev.item(), prev.name(), prev.lore(), session, navRow, "nav"));
                 actions.set(navRow, prev.action());
             }
@@ -113,7 +123,7 @@ public final class InventoryUi {
 
             if (current + 1 < pages) {
                 Entry next = new Entry(Items.ARROW, Texts.inventoryNext(), List.of(),
-                    () -> open(player, title, entries, current + 1));
+                    () -> open(player, title, list, current + 1, nav));
                 items.set(navRow + 2, marked(next.item(), next.name(), next.lore(), session, navRow + 2, "nav"));
                 actions.set(navRow + 2, next.action());
             }
@@ -122,6 +132,23 @@ public final class InventoryUi {
                 player::closeContainer);
             items.set(navRow + 8, marked(close.item(), close.name(), close.lore(), session, navRow + 8, "close"));
             actions.set(navRow + 8, close.action());
+
+            if (hasNav) {
+                for (Nav button : nav) {
+                    if (button == null || button.entry() == null) {
+                        continue;
+                    }
+                    int column = button.column();
+                    // 0/1/2 留给分页，8 是关闭；其余列可以放自定义按钮。
+                    if (column < 3 || column > 7) {
+                        continue;
+                    }
+                    int slot = navRow + column;
+                    Entry entry = button.entry();
+                    items.set(slot, marked(entry.item(), entry.name(), entry.lore(), session, slot, "nav"));
+                    actions.set(slot, entry.action());
+                }
+            }
 
             SelectableContainer container = new SelectableContainer(items, Set.of(navRow + 1),
                 slot -> handleTake(player, session, slot, actions));

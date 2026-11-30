@@ -40,7 +40,7 @@ final class DialogNearbyUi {
         buttons.add(Dialogs.button(
             Texts.reloadButton(),
             Texts.reloadButtonTooltip(radius),
-            "/homesnear " + radius
+            "/ecui nearby " + radius
         ));
 
         Dialogs.show(player, Texts.nearbyTitle(total),

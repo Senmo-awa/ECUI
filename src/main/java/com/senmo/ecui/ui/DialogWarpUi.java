@@ -30,7 +30,7 @@ final class DialogWarpUi {
             buttons.add(Dialogs.button(Texts.warpButton(warp.name()), tooltip, command));
         }
 
-        buttons.add(Dialogs.button(Texts.switchToHomes(), Texts.switchTooltip(), "/home"));
+        buttons.add(Dialogs.button(Texts.switchToHomes(), Texts.switchTooltip(), "/ecui home"));
 
         Component body = Texts.warpBody(truncated);
         if (broken > 0 && admin) {

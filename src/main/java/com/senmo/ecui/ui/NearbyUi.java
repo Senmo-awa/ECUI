@@ -119,7 +119,7 @@ public final class NearbyUi {
                 Items.CLOCK,
                 Texts.reloadButton(),
                 List.of(Texts.reloadButtonTooltip(radius)),
-                () -> UiSupport.runCommand(player, "/homesnear " + radius)
+                () -> UiSupport.runCommand(player, "/ecui nearby " + radius)
             ));
 
             UiSupport.Mode mode = UiSupport.choose();

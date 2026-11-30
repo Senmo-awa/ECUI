@@ -13,6 +13,7 @@
 `/home`、`/warp` 打开可点击的界面，客户端不需要装 mod。
 
 - 原版对话框 / 箱子物品栏两种界面，不可用时自动回退
+- `/home` 界面里可以直接**新建家**、切换**删除模式**（对话框模式带名字输入框和删除确认）
 - 中英双语（`zh_cn` / `en_us`），可跟随玩家客户端语言
 - 保留 EC 原有命令、权限、冷却和传送延迟
 
@@ -24,30 +25,31 @@
 
 | 命令 | 说明 |
 |---|---|
-| `/home` | 打开“我的家”界面，点击传送。 |
+| `/home` | 打开“我的家”界面，点击传送；界面里可新建家或切换删除模式。 |
 | `/home <名字>` | 保持 EC 原行为，直接传送。 |
 | `/warp` | 打开“传送点”界面，只显示有权限使用的传送点。 |
 | `/warp <名字>` | 保持 EC 原行为。 |
 | `/homesnear [半径]` / `/nearbyhomes [半径]` | **仅管理员**：扫描附近（含离线玩家）的 home，按距离排序。 |
 | `/ecui reload` | 重载 `config/ec_ui.json`。 |
+| `/ecui home` / `/ecui warp` / `/ecui nearby` | 界面按钮用的入口，等价于 `/home`、`/warp`、`/homesnear`。 |
 | `/ecui selftest` | 自检对话框网络层。 |
 
 ## 兼容版本
 
 | 构建 | Minecraft | Essential Commands | Java |
 |---|---|---|---|
-| `ec_ui-1.0.0+mc26.3.jar` | 26.3 | 0.42.x | 25 |
-| `ec_ui-1.0.0+mc26.2.jar` | 26.2 | 0.41.x / 0.42.0-mc26.2 | 25 |
-| `ec_ui-1.0.0+mc26.1.1.jar` | 26.1.1 | 0.39.x | 25 |
+| `ec_ui-1.1.0+mc26.3.jar` | 26.3 | 0.42.x | 25 |
+| `ec_ui-1.1.0+mc26.2.jar` | 26.2 | 0.41.x / 0.42.0-mc26.2 | 25 |
+| `ec_ui-1.1.0+mc26.1.1.jar` | 26.1.1 | 0.39.x | 25 |
 
-预编译 jar 在 [`release/1.0.0/`](release/1.0.0/)，校验和见 [`SHA256SUMS`](release/1.0.0/SHA256SUMS)。
+预编译 jar 在 [`release/1.1.0/`](release/1.1.0/)，校验和见 [`SHA256SUMS`](release/1.1.0/SHA256SUMS)。
 
 1.21.x 不提供预编译：EC 0.38 及更早版本的命令/权限实现与 26.x 不同，需要单独适配。
 
 ## 安装
 
 1. 服务器安装 **Fabric**、对应版本的 **Fabric API** 和 **Essential Commands**。
-2. 把对应版本的 `ec_ui-1.0.0+mcXX.jar` 放进 `mods/`。
+2. 把对应版本的 `ec_ui-1.1.0+mcXX.jar` 放进 `mods/`。
 3. 重启服务器，进游戏输入 `/home` 或 `/warp`。
 
 客户端不需要安装 ECUI。
@@ -64,6 +66,9 @@
   "checkHomePermission": true,
   "checkWarpPermission": true,
   "inventoryRows": 6,
+  "allowCreateHome": true,
+  "allowDeleteHome": true,
+  "reopenDelayMs": 250,
   "maxHomeButtons": 60,
   "maxWarpButtons": 60,
   "nearbyDefaultRadius": 128,
@@ -80,6 +85,8 @@
 | `fallbackToInventory` | 对话框不可用时是否自动改用物品栏。 |
 | `checkHomePermission` / `checkWarpPermission` | 打开界面前是否检查 EC 传送权限。 |
 | `inventoryRows` | 物品栏界面的箱子行数：`3` 或 `6`。 |
+| `allowCreateHome` / `allowDeleteHome` | 是否在 `/home` 界面里显示“新建家”和“删除模式”。 |
+| `reopenDelayMs` | 新建/删除后隔多少毫秒重新打开列表，默认 `250`。 |
 | `maxHomeButtons` / `maxWarpButtons` | 对话框模式最多显示多少项。 |
 | `nearbyDefaultRadius` / `nearbyMaxRadius` / `nearbyMaxResults` | 附近查询的默认半径、最大半径和结果上限。 |
 | `includeOfflineHomes` | 是否扫描离线玩家的 home。 |
@@ -89,7 +96,8 @@
 ## 权限
 
 - `/home`、`/warp` 仍走 EC 原来的命令节点，**EC 的权限判断不变**。
-- `/homesnear`、`/nearbyhomes`、`/ecui *` 需要管理员：OP 等级 ≥ 2，或有 LuckPerms 的 `essentialcommands.home_tp_others` 节点。
+- 新建家、删除家仍走 EC 的 `home_set` / `home_delete` 权限节点，ECUI 不额外放权。
+- `/homesnear`、`/nearbyhomes` 需要管理员：OP 等级 ≥ 2，或有 LuckPerms 的 `essentialcommands.home_tp_others` 节点。
 
 ## 26.3 的 `/warp` 兼容性
 
@@ -115,7 +123,7 @@ ECUI 的 `/warp` 界面和补全已绕开；EC 自带的 `/warp <名字>` 仍需
   -Pec_jar=libs/versions/essential_commands-0.39.0-mc26.1.1.jar
 ```
 
-产物在 `build/libs/ec_ui-1.0.0+mc<版本>.jar`。
+产物在 `build/libs/ec_ui-1.1.0+mc<版本>.jar`。
 
 ## License
 

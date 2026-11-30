@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.1.0 — 2026-11-30
+
+### UI
+
+- The `/home` dialog now has **New home** and **Delete mode**.
+  - New home opens a small dialog with a text input (1.21.9+ dialog inputs) and creates the home at
+    the player's current position through EC's own `/home set`.
+  - Delete mode turns every home button into a delete button; clicking one opens a confirmation
+    dialog before EC's `/home delete` runs.
+  - After a create or delete the list reopens automatically (staying in delete mode after a delete).
+- The chest-style inventory UI gained the same two buttons in its bottom row; without a text input
+  it offers a clickable chat prompt instead.
+- Overwriting an existing home asks for confirmation instead of silently replacing it.
+
+### Fixes
+
+- Dialog buttons no longer trigger the vanilla "Confirm Command Execution — requires elevated
+  permissions" screen: every button now runs an unrestricted `/ecui …` entry point, and the actual
+  EC command is executed server-side with the player's permissions.
+- Reopening a dialog right after a button click no longer gets swallowed by the client closing the
+  previous screen; the reopen is delayed (`reopenDelayMs`).
+- `runCommand` now returns the command result instead of `void`, and UI code no longer depends on
+  `PlayerData.existsHome` being updated inside the same tick.
+
+### Configuration
+
+- New `allowCreateHome`, `allowDeleteHome`, `reopenDelayMs`.
+
 ## 1.0.0 — 2026-11-24
 
 First public release.

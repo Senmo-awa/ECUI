@@ -3,6 +3,7 @@ package com.senmo.ecui.ui;
 import com.senmo.ecui.EcUiConfig;
 import com.senmo.ecui.EcUiMod;
 import com.senmo.ecui.Texts;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -67,17 +68,46 @@ public final class UiSupport {
         EcUiMod.LOGGER.warn("{} 的自定义屏幕不可用，尝试物品栏 UI：{}", what, throwable.toString());
     }
 
-    public static void runCommand(ServerPlayer player, String command) {
+    /**
+     * 延迟一小会儿再执行，然后回到服务端线程。
+     *
+     * <p>对话框按钮的执行顺序是「服务端执行命令 → 客户端关闭当前界面」。如果服务端在命令里
+     * 立刻 {@code openDialog}，新界面会先到、随后被客户端的关闭动作覆盖，表现为“点了没反应”。
+     * 隔一小段时间再打开就正常了。</p>
+     */
+    public static void later(ServerPlayer player, int delayMs, Runnable action) {
+        var server = player.level().getServer();
+        java.util.concurrent.CompletableFuture.delayedExecutor(delayMs,
+                java.util.concurrent.TimeUnit.MILLISECONDS)
+            .execute(() -> server.execute(() -> {
+                if (player.isRemoved() || player.hasDisconnected()) {
+                    return;
+                }
+                try {
+                    action.run();
+                } catch (Throwable throwable) {
+                    EcUiMod.LOGGER.warn("延迟执行 UI 动作失败：{}", throwable.toString());
+                }
+            }));
+    }
+
+    /** @return 命令返回值（≥1 表示成功，0 表示失败或没有执行）。 */
+    public static int runCommand(ServerPlayer player, String command) {
         if (command == null || command.isBlank()) {
-            return;
+            return 0;
         }
         String normalized = command.startsWith("/") ? command.substring(1) : command;
+        var source = player.createCommandSourceStack();
         try {
-            player.level().getServer().getCommands().performPrefixedCommand(
-                player.createCommandSourceStack(), normalized);
+            var dispatcher = player.level().getServer().getCommands().getDispatcher();
+            return dispatcher.execute(dispatcher.parse(normalized, source));
+        } catch (CommandSyntaxException ex) {
+            source.sendFailure(Component.literal(ex.getMessage()));
+            return 0;
         } catch (Throwable throwable) {
             EcUiMod.LOGGER.warn("执行 UI 命令失败：/{}", normalized, throwable);
             player.sendSystemMessage(Texts.commandFailed());
+            return 0;
         }
     }
 }

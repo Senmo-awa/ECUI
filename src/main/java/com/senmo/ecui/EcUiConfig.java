@@ -42,6 +42,15 @@ public final class EcUiConfig {
     /** 物品栏 UI 的箱子行数：3 或 6。 */
     public int inventoryRows = 6;
 
+    /** 是否在 home 界面里显示“新建家”。还需要玩家有 EC 的 home_set 权限。 */
+    public boolean allowCreateHome = true;
+
+    /** 是否在 home 界面里显示“删除模式”。还需要玩家有 EC 的 home_delete 权限。 */
+    public boolean allowDeleteHome = true;
+
+    /** 点完按钮后，隔多少毫秒重新打开列表（对话框的关闭和重开不能挤在同一瞬间）。 */
+    public int reopenDelayMs = 250;
+
     public int maxHomeButtons = 60;
     public int maxWarpButtons = 60;
     public int nearbyDefaultRadius = 128;
@@ -111,6 +120,7 @@ public final class EcUiConfig {
         }
 
         inventoryRows = inventoryRows == 3 ? 3 : 6;
+        reopenDelayMs = clamp(reopenDelayMs, 0, 5000);
         maxHomeButtons = clamp(maxHomeButtons, 1, 300);
         maxWarpButtons = clamp(maxWarpButtons, 1, 300);
         nearbyMaxRadius = clamp(nearbyMaxRadius, 16, 100_000);

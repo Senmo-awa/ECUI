@@ -19,12 +19,44 @@ public final class DialogBridge {
     private DialogBridge() {}
 
     public static boolean openHome(ServerPlayer player, int total, List<HomeUi.HomeItem> homes,
-                                   boolean truncated, boolean admin) {
+                                   boolean truncated, boolean admin, boolean deleteMode,
+                                   boolean canCreate, boolean canDelete) {
         try {
-            DialogHomeUi.open(player, total, homes, truncated, admin);
+            DialogHomeUi.open(player, total, homes, truncated, admin, deleteMode, canCreate, canDelete);
             return true;
         } catch (Throwable throwable) {
             EcUiMod.LOGGER.warn("打开 home 对话框失败：{}", throwable.toString());
+            return false;
+        }
+    }
+
+    /** 新建家的名字输入框。 */
+    public static boolean openHomeCreate(ServerPlayer player) {
+        try {
+            DialogHomeUi.openCreate(player);
+            return true;
+        } catch (Throwable throwable) {
+            EcUiMod.LOGGER.warn("打开新建家对话框失败：{}", throwable.toString());
+            return false;
+        }
+    }
+
+    public static boolean openHomeOverwrite(ServerPlayer player, String name) {
+        try {
+            DialogHomeUi.openOverwriteConfirm(player, name);
+            return true;
+        } catch (Throwable throwable) {
+            EcUiMod.LOGGER.warn("打开覆盖确认对话框失败：{}", throwable.toString());
+            return false;
+        }
+    }
+
+    public static boolean openHomeDelete(ServerPlayer player, String name) {
+        try {
+            DialogHomeUi.openDeleteConfirm(player, name);
+            return true;
+        } catch (Throwable throwable) {
+            EcUiMod.LOGGER.warn("打开删除确认对话框失败：{}", throwable.toString());
             return false;
         }
     }
